@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Кешірші</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background-color:#f7b7c3;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;user-select:none}
+#hearts-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.floating-heart{position:absolute;bottom:-60px;line-height:1;will-change:transform,opacity;animation:driftUp linear forwards;filter:drop-shadow(0 4px 10px rgba(225,29,72,.16))}
+@keyframes driftUp{0%{transform:translate3d(0,0,0) rotate(var(--start-rot,0deg)) scale(.85);opacity:0}12%{opacity:var(--heart-opacity,.9)}50%{transform:translate3d(var(--sway-mid,24px),-50vh,0) rotate(var(--mid-rot,12deg)) scale(1)}88%{opacity:var(--heart-opacity,.9)}100%{transform:translate3d(var(--sway-end,-18px),-115vh,0) rotate(var(--end-rot,-10deg)) scale(1.05);opacity:0}}
+#stage{position:relative;z-index:10;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:1.25rem}
+#yes-btn{transition:padding .28s cubic-bezier(.34,1.56,.64,1),font-size .28s cubic-bezier(.34,1.56,.64,1),transform .18s ease,box-shadow .25s ease,background-color .2s ease;box-shadow:0 10px 24px -6px rgba(21,128,61,.38)}
+#yes-btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 14px 28px -6px rgba(21,128,61,.45)}
+#yes-btn:active{transform:scale(.97)}
+#no-btn{transition:left .24s cubic-bezier(.22,1,.36,1),top .24s cubic-bezier(.22,1,.36,1),transform .18s ease,box-shadow .2s ease;box-shadow:0 8px 20px -6px rgba(220,38,38,.35);touch-action:none}
+@keyframes popCelebrate{0%{opacity:0;transform:scale(.82) translateY(16px)}70%{opacity:1;transform:scale(1.04) translateY(-2px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+.celebrate-enter{animation:popCelebrate .5s cubic-bezier(.22,1,.36,1) forwards}
+</style>
+</head>
+<body>
+<div id="hearts-layer" aria-hidden="true"></div>
+<main id="stage">
+<section id="apology-view" class="w-full max-w-2xl flex flex-col items-center text-center">
+<h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-neutral-900 leading-tight mb-3">Ақниет мені кешірші</h1>
+<p class="text-lg sm:text-2xl font-medium text-neutral-800/90 mb-8 sm:mb-10">кешіресің бе?</p>
+<div id="button-group" class="flex flex-wrap items-center justify-center gap-4 sm:gap-5">
+<button id="yes-btn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-7 py-3.5 text-lg sm:text-xl cursor-pointer focus:outline-none focus:ring-4 focus:ring-emerald-300">Иә</button>
+<button id="no-btn" type="button" class="bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl px-7 py-3.5 text-lg sm:text-xl cursor-pointer focus:outline-none focus:ring-4 focus:ring-rose-300">Жоқ</button>
+</div>
+</section>
+<section id="celebration-view" class="hidden w-full max-w-2xl flex-col items-center text-center">
+<h2 class="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-neutral-900 mb-4">Рахмет! ❤️</h2>
+<p class="text-xl sm:text-3xl font-semibold text-neutral-800">Мен сені жақсы көремін</p>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+const heartsLayer=document.getElementById('hearts-layer'),apologyView=document.getElementById('apology-view'),celebrationView=document.getElementById('celebration-view'),buttonGroup=document.getElementById('button-group'),yesBtn=document.getElementById('yes-btn'),noBtn=document.getElementById('no-btn');
+let dodgeCount=0,isAccepted=false,noButtonDetached=false,heartSpawnInterval=null,lastEvadeTimestamp=0;
+const HEART_EMOJIS=['❤️','🩷','💖','💕','♥️'];
+function spawnHeart(isCelebration=false){try{const heart=document.createElement('span');heart.className='floating-heart';heart.textContent=HEART_EMOJIS[Math.floor(Math.random()*HEART_EMOJIS.length)];const leftPercent=Math.random()*96+2,sizeRem=isCelebration?(1.2+Math.random()*1.6).toFixed(2):(1.05+Math.random()*1.2).toFixed(2),durationSec=isCelebration?(3.6+Math.random()*2.8).toFixed(2):(4.8+Math.random()*3.4).toFixed(2),swayMid=((Math.random()-.5)*90).toFixed(1)+'px',swayEnd=((Math.random()-.5)*120).toFixed(1)+'px',startRot=((Math.random()-.5)*30).toFixed(1)+'deg',midRot=((Math.random()-.5)*40).toFixed(1)+'deg',endRot=((Math.random()-.5)*45).toFixed(1)+'deg',opacity=(.68+Math.random()*.28).toFixed(2);heart.style.left=`${leftPercent}%`;heart.style.fontSize=`${sizeRem}rem`;heart.style.animationDuration=`${durationSec}s`;heart.style.setProperty('--sway-mid',swayMid);heart.style.setProperty('--sway-end',swayEnd);heart.style.setProperty('--start-rot',startRot);heart.style.setProperty('--mid-rot',midRot);heart.style.setProperty('--end-rot',endRot);heart.style.setProperty('--heart-opacity',opacity);heartsLayer.appendChild(heart);heart.addEventListener('animationend',()=>heart.remove(),{once:true})}catch(err){}}
+function startHeartsLoop(intervalMs,isCelebration=false){if(heartSpawnInterval!==null)clearInterval(heartSpawnInterval);heartSpawnInterval=setInterval(()=>spawnHeart(isCelebration),intervalMs)}
+function seedInitialHearts(){for(let i=0;i<8;i++)setTimeout(()=>spawnHeart(false),i*260)}
+function growYesButton(){const step=Math.min(dodgeCount,12),padY=Math.round(14+step*5.5),padX=Math.round(28+step*11),fontSizePx=Math.min(48,Math.round(20+step*2.4));yesBtn.style.paddingTop=`${padY}px`;yesBtn.style.paddingBottom=`${padY}px`;yesBtn.style.paddingLeft=`${padX}px`;yesBtn.style.paddingRight=`${padX}px`;yesBtn.style.fontSize=`${fontSizePx}px`}
+function moveNoButton(){if(isAccepted)return;const now=Date.now();if(now-lastEvadeTimestamp<90)return;lastEvadeTimestamp=now;if(!noButtonDetached){const rect=noBtn.getBoundingClientRect();noBtn.style.position='fixed';noBtn.style.left=`${rect.left}px`;noBtn.style.top=`${rect.top}px`;noBtn.style.zIndex='25';noButtonDetached=true}const viewportWidth=window.innerWidth,viewportHeight=window.innerHeight,btnWidth=noBtn.offsetWidth||96,btnHeight=noBtn.offsetHeight||52,margin=16,maxX=Math.max(margin,viewportWidth-btnWidth-margin),maxY=Math.max(margin,viewportHeight-btnHeight-margin),currentLeft=parseFloat(noBtn.style.left)||0,currentTop=parseFloat(noBtn.style.top)||0;let nextX=margin,nextY=margin;for(let attempt=0;attempt<12;attempt++){const candidateX=margin+Math.random()*Math.max(0,maxX-margin),candidateY=margin+Math.random()*Math.max(0,maxY-margin),dist=Math.hypot(candidateX-currentLeft,candidateY-currentTop);nextX=candidateX;nextY=candidateY;if(dist>110)break}noBtn.style.left=`${Math.round(nextX)}px`;noBtn.style.top=`${Math.round(nextY)}px`;dodgeCount++;growYesButton()}
+function handlePointerMove(event){if(isAccepted||!noButtonDetached)return;const rect=noBtn.getBoundingClientRect(),proximityBuffer=34,nearX=event.clientX>=rect.left-proximityBuffer&&event.clientX<=rect.right+proximityBuffer,nearY=event.clientY>=rect.top-proximityBuffer&&event.clientY<=rect.bottom+proximityBuffer;if(nearX&&nearY)moveNoButton()}
+function handleYesClick(){if(isAccepted)return;isAccepted=true;apologyView.classList.add('hidden');noBtn.style.display='none';buttonGroup.classList.add('hidden');celebrationView.classList.remove('hidden');celebrationView.classList.add('flex','celebrate-enter');for(let i=0;i<18;i++)setTimeout(()=>spawnHeart(true),i*85);startHeartsLoop(220,true)}
+function handleResize(){if(!noButtonDetached||isAccepted)return;const btnWidth=noBtn.offsetWidth||96,btnHeight=noBtn.offsetHeight||52,margin=16,maxX=Math.max(margin,window.innerWidth-btnWidth-margin),maxY=Math.max(margin,window.innerHeight-btnHeight-margin),clampedX=Math.min(Math.max(margin,parseFloat(noBtn.style.left)||margin),maxX),clampedY=Math.min(Math.max(margin,parseFloat(noBtn.style.top)||margin),maxY);noBtn.style.left=`${Math.round(clampedX)}px`;noBtn.style.top=`${Math.round(clampedY)}px`}
+noBtn.addEventListener('pointerenter',moveNoButton);noBtn.addEventListener('pointerdown',e=>{e.preventDefault();moveNoButton()});noBtn.addEventListener('touchstart',e=>{e.preventDefault();moveNoButton()},{passive:false});noBtn.addEventListener('click',e=>{e.preventDefault();moveNoButton()});document.addEventListener('pointermove',handlePointerMove,{passive:true});yesBtn.addEventListener('click',handleYesClick);window.addEventListener('resize',handleResize);seedInitialHearts();startHeartsLoop(520,false)
+})();
+</script>
+</body>
+</html>
